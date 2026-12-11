@@ -44,6 +44,10 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v5
@@ -65,13 +69,15 @@ jobs:
           cd docs
           make html
 
-      - name: Upload documentation
+      - name: Upload to Docverse
+        uses: lsst-sqre/docverse-upload@v2
+        with:
+          org: rubin
+          project: docsteady
+          dir: docs/_build/html
+          github-token: ${{ github.token }}
+          comment-on-pr: "true"
         if: ${{ github.event_name == 'push' }}
-        env:
-          LTD_PASSWORD: ${{ secrets.LTD_PASSWORD }}
-          LTD_USERNAME: ${{ secrets.LTD_USERNAME }}
-        run: |
-          ltd upload --product docsteady --gh --dir docs/_build/html
 
   pypi:
     runs-on: ubuntu-latest
